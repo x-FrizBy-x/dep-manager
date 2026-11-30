@@ -431,17 +431,16 @@ fn scan_cargo(dir: &Path) -> Option<Ecosystem> {
         notes: Vec::new(),
         error: None,
     };
-    let mut extra = Vec::new();
-    match read_capped(&dir.join("Cargo.toml")).and_then(|s| parse_cargo_toml(&s).map(|d| (d, cargo_extra_notes(&s)))) {
+    let extra = match read_capped(&dir.join("Cargo.toml")).and_then(|s| parse_cargo_toml(&s).map(|d| (d, cargo_extra_notes(&s)))) {
         Ok((d, n)) => {
             e.dependencies = d;
-            extra = n;
+            n
         }
         Err(err) => {
             e.error = Some(err.to_string());
             return Some(e);
         }
-    }
+    };
     if exists(dir, "Cargo.lock") {
         match read_capped(&dir.join("Cargo.lock")).and_then(|s| parse_cargo_lock(&s)) {
             Ok(lock) => {
